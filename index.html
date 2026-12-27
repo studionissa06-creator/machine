@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Machine</title>
+<style>
+:root{--bg:#0a0d10;--fg:#e9ebee;--mut:#8b949e;--line:#1e2730;--grn:#22c55e;--red:#ef4444;--amb:#f59e0b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:9;background:rgba(10,13,16,.97);backdrop-filter:blur(10px);padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0;font-weight:600;letter-spacing:-.01em}
+.k{display:flex;gap:14px;margin-top:8px;font-family:ui-monospace,monospace;font-size:10px;color:var(--mut)}
+.k b{display:block;font-size:16px;color:var(--grn);font-weight:600}
+#go{width:100%;margin-top:10px;padding:14px;font-size:16px;font-weight:600;border:none;border-radius:12px;background:var(--grn);color:#05230f}
+#go.off{background:#1b232b;color:var(--fg)}
+main{padding:12px 14px 90px}
+#log{font-family:ui-monospace,monospace;font-size:10.5px;color:var(--mut);height:74px;overflow:hidden;border-bottom:1px solid var(--line);margin-bottom:12px}
+#log div{margin-bottom:1px}
+#log b{color:var(--grn);font-weight:500}
+h2{font-size:11px;color:var(--mut);font-weight:400;margin:14px 0 8px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:5px}
+.ag{border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-bottom:7px;background:#0f1419}
+.ag.v{border-color:#7f1d1d}.ag.m{border-color:#78350f}.ag.s{border-color:#14532d}
+.ah{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.dm{font-family:ui-monospace,monospace;font-size:13px;font-weight:600;word-break:break-all}
+.sc{font-family:ui-monospace,monospace;font-size:11px;white-space:nowrap;color:var(--grn)}
+.fd{font-size:11px;color:var(--mut);margin-top:3px}
+.ct{font-size:12.5px;margin-top:3px;font-family:ui-monospace,monospace;color:var(--amb)}
+.act{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.act a{flex:1;min-width:66px;text-align:center;font-size:12.5px;padding:9px 4px;border-radius:8px;border:1px solid var(--line);background:#161e26;color:var(--fg);text-decoration:none}
+.act a.w{background:#0f2e22;border-color:#166534;color:#4ade80}
+.act a.s{background:#0e2436;border-color:#1e40af;color:#93c5fd}
+.act a.m{background:#2a1f0c;border-color:#92400e;color:#fbbf24}
+.dl{font-family:ui-monospace,monospace;font-size:11px;color:var(--red);padding:4px 0;border-bottom:1px solid var(--line)}
+.empty{font-size:12px;color:var(--mut);padding:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Machine</h1>
+  <div class="k">
+    <div><b id="c1">0</b>cibles</div>
+    <div><b id="c2">0</b>contacts</div>
+    <div><b id="c3">0</b>arnaques</div>
+    <div><b id="c4">0</b>cycles</div>
+  </div>
+  <button id="go">Démarrer</button>
+</header>
+<main>
+  <div id="log"></div>
+  <h2><span>À contacter maintenant</span><span>prêt à envoyer</span></h2>
+  <div id="list"><div class="empty">Les agents démarrent…</div></div>
+  <h2><span>Domaines signalés comme arnaques</span><span>presse et forums</span></h2>
+  <div id="dl"></div>
+</main>
+<script>
+(function(){
+  var D=["nantes-erdre-automobile.com","neocarnantes.fr","garagedesanglais.fr","carrosserie-mecanique-julesverne.fr","jbmotors.fr","garage-autocom-nantes.com","cite-dentaire.com","dentiste-lyon.fr","cabinetdentairehelvetie.fr","36seze.fr","dentalyon.fr","cabinet-dentaire-lyon-croix-rousse.fr","grain-bordeaux.fr","maisonlamour.fr","qu4tre-qu4rts.com","boulangerie-antone.com","amandine1900.fr","laptiteboulangerie.fr","bouloulam.fr","artisan-honore.fr","boulangeriepaulmerry.fr","fournilnina.fr","chauffagistetoulouse.eu","plombierchauffagistetoulouse.fr","ancely-plomberie.fr","bourdeauxservices.fr","dazet-laurent.fr","plombiertoulousecentre.fr","plombier-chauffagiste-toulouse.com","wilpotte-opticien.fr","adocoptic-lille.monopticien.com","optiquestmaurice.fr","optiquesaintmaur.fr","opticien-independant.fr","avocat-andraud.fr","lemarie-avocats.com","fouque-augier-avocat.com","doudet-avocat.fr","dhfavocats.com","alsavocats.fr","avocat-delavaud.fr","cml-avocats.fr","cabinet-avocats-arnoux-pollak.fr","1830avocats.com","monopticien.com","dentego.fr","midas.fr","chu-lyon.fr","neocarnantes.fr","grain-bordeaux.fr"];
+  var NOM="Radar Racine Fuite Sonde Empreinte Plugin Bundle Commit Bucket Graphe Takeover Injecteur Relais Voisin Jeton Requete Origine Chiffre Conteneur Pipeline Dependance APK Objet Domaine Bordure Baudruche Sangsue Cameleon Boucher Colporteur Lapin Compteur Gabelou President Bazar Robin Parasol Usurier Prefecture Notaire Couvreur Panneau Recouvreur Retraite Double Huissier RIB Billet Antivirus Loto".split(" ");
+  var Q=["arnaque sms colis","faux conseiller bancaire","phishing banque","arnaque crypto","arnaque sentimentale","faux support technique","arnaque CPF","fausse amende impots","arnaque au president","faux site e-commerce","arnaque location vacances","faux pret","arnaque carte grise","faux notaire","faux artisan","arnaque panneaux solaires","faux recouvrement","arnaque retraite","faux giveaway crypto","faux avocat","faux RIB","faux QR code","arnaque jeu concours","faille critique","fuite de donnees"];
+  var PROX=["https://api.allorigins.win/raw?url=","https://corsproxy.io/?url="];
+  var SKIP=/google\.com|reddit\.com|youtube\.|twitter\.com|x\.com|facebook\.com|linkedin\.com|instagram\.com|wikipedia\.|lemonde\.fr|lefigaro\.fr|bfmtv\.com|ouest-france\.fr|20minutes\.fr|francetvinfo\.fr|leparisien\.fr|numerama\.com|clubic\.com|01net\.com|microsoft\.com|apple\.com|amazon\.fr|service-public\.fr|impots\.gouv\.fr|ameli\.fr/;
+  var S={res:{},dom:{},cyc:0,run:false,busy:false};
+
+  function $(i){return document.getElementById(i)}
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+  function log(t,ok){var d=document.createElement("div");d.innerHTML="<b>"+esc(t.split(":")[0])+"</b>"+(ok?"":" "+esc(t.split(":").slice(1).join(":")));var l=$("log");l.insertBefore(d,l.firstChild);while(l.children.length>9)l.removeChild(l.lastChild)}
+
+  function txt(u){
+    var i=0;
+    function e(){
+      if(i>=PROX.length)return Promise.reject(0);
+      var p=PROX[i++];var c=new AbortController();var t=setTimeout(function(){c.abort()},13000);
+      return fetch(p(u),{signal:c.signal}).then(function(r){if(!r.ok)throw 0;return r.text()})
+        .then(function(x){clearTimeout(t);if(!x||x.length<80)throw 0;return x})
+        .catch(function(){clearTimeout(t);return e()});
+    }
+    return e();
+  }
+  function doh(n,t){var c=new AbortController();var to=setTimeout(function(){c.abort()},9000);
+    return fetch("https://dns.google/resolve?name="+encodeURIComponent(n)+"&type="+t,{signal:c.signal})
+      .then(function(r){return r.json()}).then(function(d){clearTimeout(to);return (d.Answer||[]).map(function(a){return String(a.data)})});}
+  function norm(p){p=p.replace(/[^\d+]/g,"");if(p.indexOf("+33")===0)return p;if(p.indexOf("0033")===0)return "+33"+p.slice(4);if(p.charAt(0)==="0")return "+33"+p.slice(1);return p}
+  function domsOf(s){
+    var m=String(s).match(/\b((?:[a-z0-9-]+\.)+(?:fr|com|net|org|info|eu|io|co|shop|site|online|xyz|top|live|app|pro))\b/gi)||[],o=[],v={};
+    m.forEach(function(x){x=x.toLowerCase().replace(/^www\./,"");if(!SKIP.test(x)&&!v[x]){v[x]=1;o.push(x)}});
+    return o;
+  }
+  function save(){try{localStorage.setItem("machine_v1",JSON.stringify({res:S.res,dom:S.dom,cyc:S.cyc}))}catch(e){}}
+  function load(){try{var r=localStorage.getItem("machine_v1");if(r){var o=JSON.parse(r);S.res=o.res||{};S.dom=o.dom||{};S.cyc=o.cyc||0}}catch(e){}}
+
+  /* --- agent terrain : audit + contact --- */
+  function terrain(i){
+    var d=D[i];S.res[d]={st:"encours"};render();
+    var R={},h="";
+    return doh(d,"A").catch(function(){return[]}).then(function(a){R.A=a;return doh(d,"MX").catch(function(){return[]})})
+    .then(function(m){R.MX=m;return doh(d,"TXT").catch(function(){return[]})})
+    .then(function(t){R.TXT=t;return doh("_dmarc."+d,"TXT").catch(function(){return[]})})
+    .then(function(dm){
+      R.DM=dm;
+      return txt("https://"+d).then(function(x){h=x}).catch(function(){h=""});
+    }).then(function(){
+      var spf=(R.TXT||[]).find(function(x){return /v=spf1/i.test(x)});
+      var dmm=(R.DM||[]).find(function(x){return /v=DMARC1/i.test(x)});
+      var f=[],s=100;
+      if(!spf){s-=30;f.push("SPF absent : usurpation de mail possible")}else if(/[~+]all/i.test(spf)){s-=10;f.push("SPF permissif")}
+      if(!dmm){s-=35;f.push("DMARC absent : aucun contrôle d'usurpation")}else if(/p\s*=\s*none/i.test(dmm)){s-=10;f.push("DMARC en observation")}
+      s=Math.max(0,s);
+      var mail="",tel="";
+      if(h){
+        var me=h.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)||[];
+        for(var k=0;k<me.length;k++){var x=me[k].toLowerCase();if(!/\.(png|jpg|jpeg|gif|webp|svg|css|js)$/.test(x)&&x.indexOf("sentry")<0&&x.indexOf("wixpress")<0&&x.indexOf("example")<0){mail=x;break}}
+        var te=h.replace(/<[^>]+>/g," ").match(/(?:\+33|0)[1-9](?:[ .\-]?\d{2}){4}/g)||[];
+        if(te.length)tel=norm(te[0]);
+      }
+      var prix=s<50?450:s<70?350:s<85?250:150;
+      var msg="Bonjour,\n\nEn vérifiant les réglages publics de "+d+", j'ai relevé : "+(f[0]||"un point de configuration").toLowerCase()+".\n\nN'importe qui peut envoyer un mail en usurpant votre adresse, et vos mails finissent plus souvent en spam.\n\nJe corrige en 2 h pour "+prix+" €, sans rien installer. Je vous montre ?";
+      S.res[d]={st:"ok",score:s,verdict:s<60?"v":s<85?"m":"s",find:f,prix:prix,mail:mail,tel:tel,msg:msg};
+      log(NOM[i]+": "+d+" → "+s+"/100"+(tel||mail?" · contact trouvé":""),true);
+    }).catch(function(){S.res[d]={st:"fail"};log(NOM[i]+": "+d+" muet",true)});
+  }
+
+  /* --- agent veille : arnaques du moment --- */
+  function veille(i){
+    var q=Q[i];
+    return txt("https://news.google.com/rss/search?q="+encodeURIComponent(q)+"&hl=fr&gl=FR&ceid=FR:fr").then(function(t){
+      var doc=new DOMParser().parseFromString(t,"text/xml"),its=doc.querySelectorAll("item"),n=0;
+      if(!its.length)throw 0;
+      for(var k=0;k<Math.min(5,its.length);k++){
+        var ti=(its[k].querySelector("title")||{}).textContent||"";
+        var de=(its[k].querySelector("description")||{}).textContent||"";
+        domsOf(ti+" "+de).forEach(function(x){S.dom[x]=(S.dom[x]||0)+1;n++});
+      }
+      log(NOM[25+i]+": "+q+" → "+n+" domaine(s)",true);
+    }).catch(function(){log(NOM[25+i]+": "+q+" muet",true)});
+  }
+
+  function render(){
+    var r=Object.keys(S.res),ok=r.filter(function(d){return S.res[d].st==="ok"});
+    $("c1").textContent=ok.length;
+    $("c2").textContent=ok.filter(function(d){return S.res[d].mail||S.res[d].tel}).length;
+    $("c3").textContent=Object.keys(S.dom).length;
+    $("c4").textContent=S.cyc;
+    $("list").innerHTML=ok.sort(function(a,b){return S.res[a].score-S.res[b].score}).map(function(d){
+      var o=S.res[d],q=encodeURIComponent(o.msg);
+      return '<div class="ag '+o.verdict+'"><div class="ah"><span class="dm">'+esc(d)+'</span><span class="sc">'+o.score+'/100 · '+o.prix+' €</span></div>'
+        +'<div class="fd">'+o.find.map(esc).join(" · ")+'</div>'
+        +(o.tel?'<div class="ct">'+esc(o.tel)+'</div>':'')
+        +(o.mail?'<div class="ct">'+esc(o.mail)+'</div>':'')
+        +'<div class="act">'
+        +(o.tel?'<a href="tel:'+esc(o.tel)+'">Appeler</a><a class="s" href="sms:'+esc(o.tel)+'&body='+q+'">SMS</a><a class="w" href="https://wa.me/'+esc(o.tel).replace("+","")+'?text='+q+'">WhatsApp</a>':'')
+        +(o.mail?'<a class="m" href="mailto:'+esc(o.mail)+'?subject='+encodeURIComponent("Votre domaine "+d)+'&body='+q+'">Mail</a>':'')
+        +(!o.tel&&!o.mail?'<a href="https://'+esc(d)+'" target="_blank">Site</a>':'')
+        +'</div></div>';
+    }).join("")||'<div class="empty">Aucune cible prête.</div>';
+    var e=Object.keys(S.dom).sort(function(a,b){return S.dom[b]-S.dom[a]}).slice(0,25);
+    $("dl").innerHTML=e.map(function(d){return '<div class="dl">'+esc(d)+' <span style="color:#8b949e">'+S.dom[d]+'×</span></div>'}).join("")||'<div class="empty">Rien signalé pour l\'instant.</div>';
+  }
+
+  function melange(a){var c=a.slice();for(var i=c.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=c[i];c[i]=c[j];c[j]=t}return c}
+
+  function boucle(){
+    if(!S.run||S.busy)return;
+    S.busy=true;
+    var t=melange(D.map(function(_,i){return i})), v=melange(Q.map(function(_,i){return i}));
+    var i=0;
+    function suiv(){
+      if(!S.run){S.busy=false;return}
+      if(i>=t.length){
+        S.cyc++;save();render();
+        setTimeout(function(){S.busy=false;boucle()},30000);
+        return;
+      }
+      var n=t[i];
+      if(i%2===0)veille(v[i%v.length]);
+      terrain(n).then(function(){save();render();setTimeout(suiv,600)});
+      i++;
+    }
+    suiv();
+  }
+
+  $("go").onclick=function(){
+    if(S.run){S.run=false;$("go").textContent="Démarrer";$("go").classList.add("off");return}
+    S.run=true;$("go").textContent="En marche · appuyer pour arrêter";$("go").classList.remove("off");
+    boucle();
+  };
+  load();render();setTimeout(function(){if(!S.run){S.run=true;$("go").textContent="En marche · appuyer pour arrêter";boucle()}},1200);
+})();
+</script>
+</body>
+</html>
